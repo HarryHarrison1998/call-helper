@@ -6,6 +6,8 @@
 <title>Book a free 15-minute booking review | WhatWhere</title>
 <meta name="description" content="Tell us two times that suit you for a free 15-minute review of how families book with you. No cost, no obligation.">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZNabJ5dAjH+ePpcBo+GqHSrbaFpptnMR3ajV5ZlZ3s='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <style>
 /* One calm column: say when suits you, add your details, send. Nothing is stored on this page; the request goes by email or text. */
 :root{--bg:#F5F7F9;--card:#fff;--ink:#101B1D;--muted:#5F6C70;--line:#DCE2E4;--teal:#002E34;--teal2:#085E66;--lime:#B5FF98;--violet:#7023DF;--warn:#8A4B00;--warnbg:#FFF3DC}
@@ -65,15 +67,15 @@ footer a{color:inherit}
   <section aria-labelledby="h1x"><h2 id="h1x"><i>1</i>When suits you?</h2>
     <p class="hint">Give two times that would work for you and Harry will fit in around them. Sydney time.</p>
     <div class="avail" id="avail" aria-label="Availability this week"></div>
-    <label for="t1">First choice</label><input id="t1" placeholder="A day and a rough time" autocomplete="off">
-    <label for="t2">Second choice</label><input id="t2" placeholder="Another day and time" autocomplete="off">
-    <label for="av">Any other times you are usually free? (optional)</label><input id="av" placeholder="e.g. most weekdays after 4pm" autocomplete="off">
+    <label for="t1">First choice</label><input id="t1" maxlength="120" placeholder="A day and a rough time" autocomplete="off">
+    <label for="t2">Second choice</label><input id="t2" maxlength="120" placeholder="Another day and time" autocomplete="off">
+    <label for="av">Any other times you are usually free? (optional)</label><input id="av" maxlength="160" placeholder="e.g. most weekdays after 4pm" autocomplete="off">
   </section>
   <section aria-labelledby="h3x"><h2 id="h3x"><i>2</i>Your details</h2>
-    <div class="two"><div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div><div><label for="biz">Business</label><input id="biz" autocomplete="organization"></div></div>
-    <div class="two"><div><label for="ph">Mobile</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel"></div><div><label for="em">Email (for the invite)</label><input id="em" type="email" inputmode="email" autocomplete="email"></div></div>
+    <div class="two"><div><label for="nm">Your name</label><input id="nm" maxlength="80" autocomplete="name"></div><div><label for="biz">Business</label><input id="biz" maxlength="120" autocomplete="organization"></div></div>
+    <div class="two"><div><label for="ph">Mobile</label><input id="ph" maxlength="30" type="tel" inputmode="tel" autocomplete="tel"></div><div><label for="em">Email (for the invite)</label><input id="em" maxlength="120" type="email" inputmode="email" autocomplete="email"></div></div>
     <label for="how">How should Harry call?</label><select id="how"><option>Phone call</option><option>Video call</option></select>
-    <label for="note">Anything he should know? (optional)</label><textarea id="note"></textarea>
+    <label for="note">Anything he should know? (optional)</label><textarea id="note" maxlength="400"></textarea>
   </section>
   <section aria-labelledby="h4x" id="send"><h2 id="h4x"><i>3</i>Send your request</h2>
     <p class="msg" id="msg" hidden></p>
@@ -87,6 +89,8 @@ footer a{color:inherit}
 </main>
 <script>
 "use strict";
+/* Safety: this page stores nothing, loads nothing from anywhere else, and will not run inside another site's frame. */
+if(window.top!==window.self){document.documentElement.innerHTML="";throw new Error("framed")}
 /* No slots are offered. The provider gives two preferred times in their own words; Harry works around them and confirms one. */
 var TO="harry@whatwhere.io",SMS="+61440122763";
 var $=function(i){return document.getElementById(i)};
