@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book a free 15-minute booking review | WhatWhere</title>
-<meta name="description" content="Pick a time for a free 15-minute review of how families book with you. No cost, no obligation.">
+<meta name="description" content="Tell us two times that suit you for a free 15-minute review of how families book with you. No cost, no obligation.">
 <meta name="robots" content="noindex">
 <style>
-/* One calm column: pick a day, pick a time, add your details, send. Nothing is stored on this page; the request goes by email or text. */
+/* One calm column: say when suits you, add your details, send. Nothing is stored on this page; the request goes by email or text. */
 :root{--bg:#F5F7F9;--card:#fff;--ink:#101B1D;--muted:#5F6C70;--line:#DCE2E4;--teal:#002E34;--teal2:#085E66;--lime:#B5FF98;--violet:#7023DF;--warn:#8A4B00;--warnbg:#FFF3DC}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -54,58 +54,46 @@ footer a{color:inherit}
   <div class="brand">WhatWhere<small>Book. Play. Grow.</small></div>
   <span class="tag">Free · 15 minutes · no obligation</span>
   <h1>Book a free 15-minute booking review</h1>
-  <p>Harry looks at how families book with you today and gives you two or three quick wins. Pick a time that suits and he will confirm it.</p>
+  <p>Harry looks at how families book with you today and gives you two or three quick wins. Tell him two times that suit you and he will confirm one.</p>
 </div></header>
 <main>
-  <section aria-labelledby="h1x"><h2 id="h1x"><i>1</i>Pick a day</h2><div class="days" id="days" role="group" aria-label="Day"></div><p class="hint">Times are Sydney time.</p></section>
-  <section aria-labelledby="h2x"><h2 id="h2x"><i>2</i>Pick a time</h2><div id="times"><p class="hint">Choose a day first.</p></div></section>
-  <section aria-labelledby="h3x"><h2 id="h3x"><i>3</i>Your details</h2>
+  <section aria-labelledby="h1x"><h2 id="h1x"><i>1</i>When suits you?</h2>
+    <p class="hint">Give two times that would work for you and Harry will fit in around them. Sydney time.</p>
+    <label for="t1">First choice</label><input id="t1" placeholder="e.g. Thursday 3 December, around 2pm" autocomplete="off">
+    <label for="t2">Second choice</label><input id="t2" placeholder="e.g. Friday morning, before 11am" autocomplete="off">
+    <label for="av">Any other times you are usually free? (optional)</label><input id="av" placeholder="e.g. most weekdays after 4pm" autocomplete="off">
+  </section>
+  <section aria-labelledby="h3x"><h2 id="h3x"><i>2</i>Your details</h2>
     <div class="two"><div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div><div><label for="biz">Business</label><input id="biz" autocomplete="organization"></div></div>
     <div class="two"><div><label for="ph">Mobile</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel"></div><div><label for="em">Email (for the invite)</label><input id="em" type="email" inputmode="email" autocomplete="email"></div></div>
     <label for="how">How should Harry call?</label><select id="how"><option>Phone call</option><option>Video call</option></select>
     <label for="note">Anything he should know? (optional)</label><textarea id="note"></textarea>
   </section>
-  <section aria-labelledby="h4x" id="send"><h2 id="h4x"><i>4</i>Send your request</h2>
+  <section aria-labelledby="h4x" id="send"><h2 id="h4x"><i>3</i>Send your request</h2>
     <p class="msg" id="msg" hidden></p>
-    <p class="sum" id="sum">No time picked yet.</p>
-    <a class="btn" id="byMail" href="#">Send request by email</a>
+        <a class="btn" id="byMail" href="#">Send request by email</a>
     <a class="btn alt" id="bySms" href="#">Send request by text</a>
     <button class="btn alt" id="copy" type="button">Copy my request</button>
-    <p class="hint" style="margin-top:10px">This opens your own email or messages app with the request written for you. Press send there. Your booking is confirmed once Harry replies, usually the same day.</p>
+    <p class="hint" style="margin-top:10px">This opens your own email or messages app with the request written for you. Press send there. Harry replies to confirm one of your times, usually the same day.</p>
   </section>
   <section class="done" id="done" hidden><h2><i>✓</i>Nearly done</h2><p style="margin:0">Press <b>Send</b> in your email or messages app. If nothing opened, send this to <a href="mailto:harry@whatwhere.io">harry@whatwhere.io</a> or text <a href="sms:+61440122763">0440 122 763</a>:</p><pre id="out"></pre></section>
   <footer>Harry Harrison · WhatWhere · <a href="tel:+61440122763">0440 122 763</a> · <a href="mailto:harry@whatwhere.io">harry@whatwhere.io</a></footer>
 </main>
 <script>
 "use strict";
-/* Offered times: weekdays, 8:00am to 6:00pm, every 30 minutes, for the next 10 working days. These are requests; Harry confirms each one against his calendar. */
-var TO="harry@whatwhere.io",SMS="+61440122763",TZ="Australia/Sydney",FIRST=8*60,LAST=18*60,STEP=30,DAYS=10;
-var $=function(i){return document.getElementById(i)},pick={day:"",time:""};
-function syd(d,o){return new Intl.DateTimeFormat("en-AU",Object.assign({timeZone:TZ},o)).format(d)}
-function sydYmd(d){return new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d)}
-function nowMin(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return(+p[0])*60+(+p[1])}
-function label(m){var h=Math.floor(m/60),mm=m%60;return((h+11)%12+1)+":"+(mm<10?"0":"")+mm+(h<12?"am":"pm")}
-function dayList(){var out=[],d=new Date(),today=sydYmd(d);for(var i=0;out.length<DAYS&&i<30;i++){var x=new Date(d.getTime()+i*864e5),w=syd(x,{weekday:"short"});if(w==="Sat"||w==="Sun")continue;var ymd=sydYmd(x);if(ymd===today&&nowMin()>LAST-120)continue;out.push({ymd:ymd,w:w,n:syd(x,{day:"numeric"}),mo:syd(x,{month:"short"}),long:syd(x,{weekday:"long",day:"numeric",month:"long"}),today:ymd===today})}return out}
-var LIST=dayList();
-function drawDays(){$("days").innerHTML=LIST.map(function(d){return'<button class="day" type="button" data-day="'+d.ymd+'" aria-pressed="'+(pick.day===d.ymd)+'"><small>'+(d.today?"Today":d.w)+"</small><b>"+d.n+"</b><small>"+d.mo+"</small></button>"}).join("")}
-function drawTimes(){var d=LIST.filter(function(x){return x.ymd===pick.day})[0];if(!d){$("times").innerHTML='<p class="hint">Choose a day first.</p>';return}
-  var from=d.today?Math.ceil((nowMin()+90)/STEP)*STEP:FIRST,am=[],pm=[];for(var m=Math.max(FIRST,from);m<=LAST-15;m+=STEP)(m<720?am:pm).push(m);
-  var row=function(a){return'<div class="times">'+a.map(function(m){return'<button class="t" type="button" data-time="'+label(m)+'" aria-pressed="'+(pick.time===label(m))+'">'+label(m)+"</button>"}).join("")+"</div>"};
-  $("times").innerHTML=(am.length?'<div class="grp" style="margin-top:0">Morning</div>'+row(am):"")+(pm.length?'<div class="grp">Afternoon</div>'+row(pm):"")||'<p class="hint">No times left today. Pick another day.</p>'}
+/* No slots are offered. The provider gives two preferred times in their own words; Harry works around them and confirms one. */
+var TO="harry@whatwhere.io",SMS="+61440122763";
+var $=function(i){return document.getElementById(i)};
 function val(i){return $(i).value.trim()}
-function text(){var d=LIST.filter(function(x){return x.ymd===pick.day})[0];
-  return["Hi Harry, I'd like to book the free 15-minute booking review.","","When: "+(d?d.long:"")+" at "+pick.time+" (Sydney time)","Name: "+val("nm"),"Business: "+val("biz"),"Mobile: "+val("ph"),val("em")?"Email: "+val("em"):"","Call by: "+$("how").value,val("note")?"Note: "+val("note"):""].filter(function(x,i,a){return x!==""||i===1}).join("\n")}
-function ready(){if(!pick.day||!pick.time)return"Pick a day and a time first.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
-function refresh(){var d=LIST.filter(function(x){return x.ymd===pick.day})[0];$("sum").textContent=d&&pick.time?d.long+" at "+pick.time+", Sydney time · 15 minutes":"No time picked yet.";
-  var t=text(),e=encodeURIComponent;$("byMail").href="mailto:"+TO+"?subject="+e("Booking review request: "+(val("biz")||"")+(d&&pick.time?", "+d.long+" "+pick.time:""))+"&body="+e(t);$("bySms").href="sms:"+SMS+"?&body="+e(t);$("out").textContent=t}
+function text(){return["Hi Harry, I'd like to book the free 15-minute booking review.","","First choice: "+val("t1"),"Second choice: "+val("t2"),val("av")?"Also free: "+val("av"):"","","Name: "+val("nm"),"Business: "+val("biz"),"Mobile: "+val("ph"),val("em")?"Email: "+val("em"):"","Call by: "+$("how").value,val("note")?"Note: "+val("note"):""].filter(function(x,i,a){return x!==""||(a[i-1]!==""&&i<6)}).join("\n")}
+function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
+function refresh(){var t=text(),e=encodeURIComponent;$("byMail").href="mailto:"+TO+"?subject="+e("Booking review request: "+val("biz"))+"&body="+e(t);$("bySms").href="sms:"+SMS+"?&body="+e(t);$("out").textContent=t}
 function go(e){var bad=ready(),m=$("msg");m.hidden=!bad;m.textContent=bad;if(bad){e.preventDefault();m.scrollIntoView({block:"center"});return false}refresh();$("done").hidden=false;return true}
-$("days").addEventListener("click",function(e){var b=e.target.closest("[data-day]");if(!b)return;pick.day=b.dataset.day;pick.time="";drawDays();drawTimes();refresh()});
-$("times").addEventListener("click",function(e){var b=e.target.closest("[data-time]");if(!b)return;pick.time=b.dataset.time;drawTimes();refresh();$("msg").hidden=true});
-document.addEventListener("input",refresh);
+document.addEventListener("input",function(){refresh();if(!ready())$("msg").hidden=true});
 $("byMail").addEventListener("click",go);$("bySms").addEventListener("click",go);
 $("copy").addEventListener("click",function(e){if(!go(e))return;var b=$("copy"),t=text(),ok=function(){b.textContent="Copied. Paste it into an email or text to Harry";setTimeout(function(){b.textContent="Copy my request"},3500)};
   try{navigator.clipboard.writeText(t).then(ok,function(){$("out").scrollIntoView({block:"center"})})}catch(x){$("out").scrollIntoView({block:"center"})}});
-drawDays();refresh();
+refresh();
 </script>
 </body>
 </html>
