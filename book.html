@@ -44,6 +44,11 @@ textarea{min-height:76px;resize:vertical}
 .msg{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 10px}
 .done{border-color:var(--teal2)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:12px;padding:12px;font:inherit;font-size:14px;margin:8px 0 0}
+.avail{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+.av{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15px}
+.av b{font-weight:600}.av span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.av.out{background:var(--bg);color:var(--muted)}.av.out b{text-decoration:line-through}.av.out span{background:#E4E8EA;color:var(--muted)}
+.av.ok span{background:var(--lime);color:#04201A}
 [hidden]{display:none!important}
 footer{color:var(--muted);font-size:13px;text-align:center}
 footer a{color:inherit}
@@ -59,8 +64,9 @@ footer a{color:inherit}
 <main>
   <section aria-labelledby="h1x"><h2 id="h1x"><i>1</i>When suits you?</h2>
     <p class="hint">Give two times that would work for you and Harry will fit in around them. Sydney time.</p>
-    <label for="t1">First choice</label><input id="t1" placeholder="e.g. Thursday 3 December, around 2pm" autocomplete="off">
-    <label for="t2">Second choice</label><input id="t2" placeholder="e.g. Friday morning, before 11am" autocomplete="off">
+    <div class="avail" id="avail" aria-label="Availability this week"></div>
+    <label for="t1">First choice</label><input id="t1" placeholder="A day and a rough time" autocomplete="off">
+    <label for="t2">Second choice</label><input id="t2" placeholder="Another day and time" autocomplete="off">
     <label for="av">Any other times you are usually free? (optional)</label><input id="av" placeholder="e.g. most weekdays after 4pm" autocomplete="off">
   </section>
   <section aria-labelledby="h3x"><h2 id="h3x"><i>2</i>Your details</h2>
@@ -84,9 +90,21 @@ footer a{color:inherit}
 /* No slots are offered. The provider gives two preferred times in their own words; Harry works around them and confirms one. */
 var TO="harry@whatwhere.io",SMS="+61440122763";
 var $=function(i){return document.getElementById(i)};
+/* Today and tomorrow are never offered: they show as sold out, and a request that names them is turned back. */
+var TZ="Australia/Sydney";
+function syd(d,o){return new Intl.DateTimeFormat("en-AU",Object.assign({timeZone:TZ},o)).format(d)}
+var NOW=new Date(),TMR=new Date(NOW.getTime()+864e5),FIRST=null,ROWS=[];
+(function(){for(var i=0;ROWS.length<5&&i<14;i++){var x=new Date(NOW.getTime()+i*864e5),w=syd(x,{weekday:"short"});if(w==="Sat"||w==="Sun")continue;var open=i>=2;if(open&&!FIRST)FIRST=x;ROWS.push({t:(i===0?"Today, ":i===1?"Tomorrow, ":"")+syd(x,{weekday:"long",day:"numeric",month:"long"}),open:open})}})();
+var FIRST_T=FIRST?syd(FIRST,{weekday:"long",day:"numeric",month:"long"}):"later this week";
+$("avail").innerHTML=ROWS.map(function(r){return'<div class="av '+(r.open?"ok":"out")+'"><b>'+r.t+"</b><span>"+(r.open?"Available":"Sold out")+"</span></div>"}).join("");
+function tooSoon(v){v=" "+v.toLowerCase()+" ";if(/\b(today|tonight|tomorrow|tmrw|tmr|asap|this (morning|afternoon|arvo))\b/.test(v))return true;
+  var num=(v.match(/\b(\d{1,2})(st|nd|rd|th)?\b(?!\s*(:|am|pm|\.\d))/)||[])[1],next=/\bnext\b/.test(v);
+  return[NOW,TMR].some(function(d){var wd=syd(d,{weekday:"long"}).toLowerCase(),dn=syd(d,{day:"numeric"});
+    if(num&&num===dn&&(v.indexOf(syd(d,{month:"short"}).toLowerCase())>=0||v.indexOf(wd.slice(0,3))>=0))return true;
+    return v.indexOf(wd.slice(0,3))>=0&&!next&&(!num||num===dn)})}
 function val(i){return $(i).value.trim()}
 function text(){return["Hi Harry, I'd like to book the free 15-minute booking review.","","First choice: "+val("t1"),"Second choice: "+val("t2"),val("av")?"Also free: "+val("av"):"","","Name: "+val("nm"),"Business: "+val("biz"),"Mobile: "+val("ph"),val("em")?"Email: "+val("em"):"","Call by: "+$("how").value,val("note")?"Note: "+val("note"):""].filter(function(x,i,a){return x!==""||(a[i-1]!==""&&i<6)}).join("\n")}
-function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
+function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(tooSoon(val("t1"))||tooSoon(val("t2")))return"Today and tomorrow are sold out. Please choose "+FIRST_T+" or later.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
 function refresh(){var t=text(),e=encodeURIComponent;$("byMail").href="mailto:"+TO+"?subject="+e("Booking review request: "+val("biz"))+"&body="+e(t);$("bySms").href="sms:"+SMS+"?&body="+e(t);$("out").textContent=t}
 function go(e){var bad=ready(),m=$("msg");m.hidden=!bad;m.textContent=bad;if(bad){e.preventDefault();m.scrollIntoView({block:"center"});return false}refresh();$("done").hidden=false;return true}
 document.addEventListener("input",function(){refresh();if(!ready())$("msg").hidden=true});
