@@ -90,13 +90,13 @@ footer a{color:inherit}
 /* No slots are offered. The provider gives two preferred times in their own words; Harry works around them and confirms one. */
 var TO="harry@whatwhere.io",SMS="+61440122763";
 var $=function(i){return document.getElementById(i)};
-/* Today and tomorrow are never offered: they show as sold out, and a request that names them is turned back. */
+/* Today and tomorrow are never offered: they show as fully booked, and a request that names them is turned back. */
 var TZ="Australia/Sydney";
 function syd(d,o){return new Intl.DateTimeFormat("en-AU",Object.assign({timeZone:TZ},o)).format(d)}
 var NOW=new Date(),TMR=new Date(NOW.getTime()+864e5),FIRST=null,ROWS=[];
 (function(){for(var i=0;ROWS.length<5&&i<14;i++){var x=new Date(NOW.getTime()+i*864e5),w=syd(x,{weekday:"short"});if(w==="Sat"||w==="Sun")continue;var open=i>=2;if(open&&!FIRST)FIRST=x;ROWS.push({t:(i===0?"Today, ":i===1?"Tomorrow, ":"")+syd(x,{weekday:"long",day:"numeric",month:"long"}),open:open})}})();
 var FIRST_T=FIRST?syd(FIRST,{weekday:"long",day:"numeric",month:"long"}):"later this week";
-$("avail").innerHTML=ROWS.map(function(r){return'<div class="av '+(r.open?"ok":"out")+'"><b>'+r.t+"</b><span>"+(r.open?"Available":"Sold out")+"</span></div>"}).join("");
+$("avail").innerHTML=ROWS.map(function(r){return'<div class="av '+(r.open?"ok":"out")+'"><b>'+r.t+"</b><span>"+(r.open?"Available":"Fully booked")+"</span></div>"}).join("");
 function tooSoon(v){v=" "+v.toLowerCase()+" ";if(/\b(today|tonight|tomorrow|tmrw|tmr|asap|this (morning|afternoon|arvo))\b/.test(v))return true;
   var num=(v.match(/\b(\d{1,2})(st|nd|rd|th)?\b(?!\s*(:|am|pm|\.\d))/)||[])[1],next=/\bnext\b/.test(v);
   return[NOW,TMR].some(function(d){var wd=syd(d,{weekday:"long"}).toLowerCase(),dn=syd(d,{day:"numeric"});
@@ -104,7 +104,7 @@ function tooSoon(v){v=" "+v.toLowerCase()+" ";if(/\b(today|tonight|tomorrow|tmrw
     return v.indexOf(wd.slice(0,3))>=0&&!next&&(!num||num===dn)})}
 function val(i){return $(i).value.trim()}
 function text(){return["Hi Harry, I'd like to book the free 15-minute booking review.","","First choice: "+val("t1"),"Second choice: "+val("t2"),val("av")?"Also free: "+val("av"):"","","Name: "+val("nm"),"Business: "+val("biz"),"Mobile: "+val("ph"),val("em")?"Email: "+val("em"):"","Call by: "+$("how").value,val("note")?"Note: "+val("note"):""].filter(function(x,i,a){return x!==""||(a[i-1]!==""&&i<6)}).join("\n")}
-function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(tooSoon(val("t1"))||tooSoon(val("t2")))return"Today and tomorrow are sold out. Please choose "+FIRST_T+" or later.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
+function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(tooSoon(val("t1"))||tooSoon(val("t2")))return"Today and tomorrow are fully booked. Please choose "+FIRST_T+" or later.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
 function refresh(){var t=text(),e=encodeURIComponent;$("byMail").href="mailto:"+TO+"?subject="+e("Booking review request: "+val("biz"))+"&body="+e(t);$("bySms").href="sms:"+SMS+"?&body="+e(t);$("out").textContent=t}
 function go(e){var bad=ready(),m=$("msg");m.hidden=!bad;m.textContent=bad;if(bad){e.preventDefault();m.scrollIntoView({block:"center"});return false}refresh();$("done").hidden=false;return true}
 document.addEventListener("input",function(){refresh();if(!ready())$("msg").hidden=true});
