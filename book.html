@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a free 15-minute booking review | WhatWhere</title>
+<meta name="description" content="Tell us two times that suit you for a free 15-minute review of how families book with you. No cost, no obligation.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZNabJ5dAjH+ePpcBo+GqHSrbaFpptnMR3ajV5ZlZ3s='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+/* One calm column: say when suits you, add your details, send. Nothing is stored on this page; the request goes by email or text. */
+:root{--bg:#F5F7F9;--card:#fff;--ink:#101B1D;--muted:#5F6C70;--line:#DCE2E4;--teal:#002E34;--teal2:#085E66;--lime:#B5FF98;--violet:#7023DF;--warn:#8A4B00;--warnbg:#FFF3DC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--teal);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-left)) 26px max(18px,env(safe-area-inset-right))}
+header .in,main{max-width:620px;margin:0 auto}
+.brand{font-weight:700;font-size:20px}.brand small{font-weight:400;font-size:12px;color:#B59FFF;margin-left:8px}
+.tag{display:inline-block;margin-top:16px;background:var(--lime);color:#04201A;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700}
+h1{font-size:28px;line-height:1.2;margin:12px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:#DCEBEC}
+main{padding:18px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:16px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+h2 i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;min-width:68px;min-height:64px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.day small{font-size:12px;color:var(--muted)}.day b{font-size:19px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.t{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.day[aria-pressed=true],.t[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.day[aria-pressed=true] small{color:#DCEBEC}
+.grp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:480px){.two{grid-template-columns:1fr}h1{font-size:25px}}
+.sum{background:#F5F3FF;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;margin-top:8px;text-align:center;padding:8px 12px}
+.btn.alt{background:#fff;color:var(--teal)}
+.msg{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 10px}
+.done{border-color:var(--teal2)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:12px;padding:12px;font:inherit;font-size:14px;margin:8px 0 0}
+.avail{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+.av{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15px}
+.av b{font-weight:600}.av span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.av.out{background:var(--bg);color:var(--muted)}.av.out b{text-decoration:line-through}.av.out span{background:#E4E8EA;color:var(--muted)}
+.av.ok span{background:var(--lime);color:#04201A}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:13px;text-align:center}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand">WhatWhere<small>Book. Play. Grow.</small></div>
+  <span class="tag">Free · 15 minutes · no obligation</span>
+  <h1>Book a free 15-minute booking review</h1>
+  <p>Harry looks at how families book with you today and gives you two or three quick wins. Tell him two times that suit you and he will confirm one.</p>
+</div></header>
+<main>
+  <section aria-labelledby="h1x"><h2 id="h1x"><i>1</i>When suits you?</h2>
+    <p class="hint">Give two times that would work for you and Harry will fit in around them. Sydney time.</p>
+    <div class="avail" id="avail" aria-label="Availability this week"></div>
+    <label for="t1">First choice</label><input id="t1" maxlength="120" placeholder="A day and a rough time" autocomplete="off">
+    <label for="t2">Second choice</label><input id="t2" maxlength="120" placeholder="Another day and time" autocomplete="off">
+    <label for="av">Any other times you are usually free? (optional)</label><input id="av" maxlength="160" placeholder="e.g. most weekdays after 4pm" autocomplete="off">
+  </section>
+  <section aria-labelledby="h3x"><h2 id="h3x"><i>2</i>Your details</h2>
+    <div class="two"><div><label for="nm">Your name</label><input id="nm" maxlength="80" autocomplete="name"></div><div><label for="biz">Business</label><input id="biz" maxlength="120" autocomplete="organization"></div></div>
+    <div class="two"><div><label for="ph">Mobile</label><input id="ph" maxlength="30" type="tel" inputmode="tel" autocomplete="tel"></div><div><label for="em">Email (for the invite)</label><input id="em" maxlength="120" type="email" inputmode="email" autocomplete="email"></div></div>
+    <label for="how">How should Harry call?</label><select id="how"><option>Phone call</option><option>Video call</option></select>
+    <label for="note">Anything he should know? (optional)</label><textarea id="note" maxlength="400"></textarea>
+  </section>
+  <section aria-labelledby="h4x" id="send"><h2 id="h4x"><i>3</i>Send your request</h2>
+    <p class="msg" id="msg" hidden></p>
+        <a class="btn" id="byMail" href="#">Send request by email</a>
+    <a class="btn alt" id="bySms" href="#">Send request by text</a>
+    <button class="btn alt" id="copy" type="button">Copy my request</button>
+    <p class="hint" style="margin-top:10px">This opens your own email or messages app with the request written for you. Press send there. Harry replies to confirm one of your times, usually the same day.</p>
+  </section>
+  <section class="done" id="done" hidden><h2><i>✓</i>Nearly done</h2><p style="margin:0">Press <b>Send</b> in your email or messages app. If nothing opened, send this to <a href="mailto:harry@whatwhere.io">harry@whatwhere.io</a> or text <a href="sms:+61440122763">0440 122 763</a>:</p><pre id="out"></pre></section>
+  <footer>Harry Harrison · WhatWhere · <a href="tel:+61440122763">0440 122 763</a> · <a href="mailto:harry@whatwhere.io">harry@whatwhere.io</a></footer>
+</main>
+<script>
+"use strict";
+/* Safety: this page stores nothing, loads nothing from anywhere else, and will not run inside another site's frame. */
+if(window.top!==window.self){document.documentElement.innerHTML="";throw new Error("framed")}
+/* No slots are offered. The provider gives two preferred times in their own words; Harry works around them and confirms one. */
+var TO="harry@whatwhere.io",SMS="+61440122763";
+var $=function(i){return document.getElementById(i)};
+/* Today and tomorrow are never offered: they show as fully booked, and a request that names them is turned back. */
+var TZ="Australia/Sydney";
+function syd(d,o){return new Intl.DateTimeFormat("en-AU",Object.assign({timeZone:TZ},o)).format(d)}
+var NOW=new Date(),TMR=new Date(NOW.getTime()+864e5),FIRST=null,ROWS=[];
+(function(){for(var i=0;ROWS.length<5&&i<14;i++){var x=new Date(NOW.getTime()+i*864e5),w=syd(x,{weekday:"short"});if(w==="Sat"||w==="Sun")continue;var open=i>=2;if(open&&!FIRST)FIRST=x;ROWS.push({t:(i===0?"Today, ":i===1?"Tomorrow, ":"")+syd(x,{weekday:"long",day:"numeric",month:"long"}),open:open})}})();
+var FIRST_T=FIRST?syd(FIRST,{weekday:"long",day:"numeric",month:"long"}):"later this week";
+$("avail").innerHTML=ROWS.map(function(r){return'<div class="av '+(r.open?"ok":"out")+'"><b>'+r.t+"</b><span>"+(r.open?"Available":"Fully booked")+"</span></div>"}).join("");
+function tooSoon(v){v=" "+v.toLowerCase()+" ";if(/\b(today|tonight|tomorrow|tmrw|tmr|asap|this (morning|afternoon|arvo))\b/.test(v))return true;
+  var num=(v.match(/\b(\d{1,2})(st|nd|rd|th)?\b(?!\s*(:|am|pm|\.\d))/)||[])[1],next=/\bnext\b/.test(v);
+  return[NOW,TMR].some(function(d){var wd=syd(d,{weekday:"long"}).toLowerCase(),dn=syd(d,{day:"numeric"});
+    if(num&&num===dn&&(v.indexOf(syd(d,{month:"short"}).toLowerCase())>=0||v.indexOf(wd.slice(0,3))>=0))return true;
+    return v.indexOf(wd.slice(0,3))>=0&&!next&&(!num||num===dn)})}
+function val(i){return $(i).value.trim()}
+function text(){return["Hi Harry, I'd like to book the free 15-minute booking review.","","First choice: "+val("t1"),"Second choice: "+val("t2"),val("av")?"Also free: "+val("av"):"","","Name: "+val("nm"),"Business: "+val("biz"),"Mobile: "+val("ph"),val("em")?"Email: "+val("em"):"","Call by: "+$("how").value,val("note")?"Note: "+val("note"):""].filter(function(x,i,a){return x!==""||(a[i-1]!==""&&i<6)}).join("\n")}
+function ready(){if(!val("t1")||!val("t2"))return"Add two times that could work for you.";if(tooSoon(val("t1"))||tooSoon(val("t2")))return"Today and tomorrow are fully booked. Please choose "+FIRST_T+" or later.";if(!val("nm")||!val("biz"))return"Add your name and your business.";if(!val("ph")&&!val("em"))return"Add a mobile number or an email, so Harry can confirm.";return""}
+function refresh(){var t=text(),e=encodeURIComponent;$("byMail").href="mailto:"+TO+"?subject="+e("Booking review request: "+val("biz"))+"&body="+e(t);$("bySms").href="sms:"+SMS+"?&body="+e(t);$("out").textContent=t}
+function go(e){var bad=ready(),m=$("msg");m.hidden=!bad;m.textContent=bad;if(bad){e.preventDefault();m.scrollIntoView({block:"center"});return false}refresh();$("done").hidden=false;return true}
+document.addEventListener("input",function(){refresh();if(!ready())$("msg").hidden=true});
+$("byMail").addEventListener("click",go);$("bySms").addEventListener("click",go);
+$("copy").addEventListener("click",function(e){if(!go(e))return;var b=$("copy"),t=text(),ok=function(){b.textContent="Copied. Paste it into an email or text to Harry";setTimeout(function(){b.textContent="Copy my request"},3500)};
+  try{navigator.clipboard.writeText(t).then(ok,function(){$("out").scrollIntoView({block:"center"})})}catch(x){$("out").scrollIntoView({block:"center"})}});
+refresh();
+</script>
+</body>
+</html>
